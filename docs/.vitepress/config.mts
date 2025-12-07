@@ -32,6 +32,7 @@ export default defineConfig({
           { text: "Sistem Layout", link: "/LAYOUT" },
           { text: "Resize Widget", link: "/RESIZE" },
           { text: "Tipe Widget", link: "/WIDGETS" },
+          { text: "Fitur Terbaru", link: "/FITUR_BARU" },
         ],
       },
       {
@@ -46,6 +47,7 @@ export default defineConfig({
         text: "Referensi",
         items: [
           { text: "Changelog", link: "/CHANGELOG" },
+          { text: "Perubahan UI/UX", link: "/PERUBAHAN_UI" },
           { text: "Ringkasan Perubahan", link: "/RINGKASAN_PERUBAHAN" },
           { text: "Migrasi VitePress", link: "/VITEPRESS_MIGRATION" },
           { text: "Perbaikan Bug", link: "/FIXES_SUMMARY" },

@@ -26,6 +26,7 @@ import type {
   TableTab,
   LayoutMode,
 } from "./types/dashboard";
+import { prepareTabForDatabase, enforceMaxWidth } from "./utils/database";
 
 function App() {
   const [config, setConfig] = useState<DashboardConfig>(sampleDashboardData);
@@ -133,14 +134,19 @@ function App() {
           id: newWidgetId,
           type: "table",
           title: "New Table",
+          fullWidth: true,
           tabs: [
             {
               id: "tab-1",
               label: "Tab 1",
-              columns: ["ID", "Name", "Value"],
+              columns: [
+                { id: "col-1", name: "ID", type: "text" },
+                { id: "col-2", name: "Name", type: "text" },
+                { id: "col-3", name: "Value", type: "number" },
+              ],
               data: [
-                { id: "1", name: "Item 1", value: "100" },
-                { id: "2", name: "Item 2", value: "200" },
+                { id: "1", name: "Item 1", value: 100 },
+                { id: "2", name: "Item 2", value: 200 },
               ],
             },
           ],
@@ -275,24 +281,31 @@ function App() {
     });
   };
 
-  const handleAddTab = (widgetId: string) => {
+  const handleAddTab = (
+    widgetId: string,
+    tab: Omit<TableTab, "id" | "createdAt" | "updatedAt">,
+  ) => {
+    // Prepare tab with database fields (id, timestamps)
+    const newTab = prepareTabForDatabase(tab);
+
     setConfig({
       ...config,
       pages: config.pages.map((page) => ({
         ...page,
         widgets: page.widgets.map((widget) => {
-          if (widget.id === widgetId && widget.type === "table") {
-            const newTabId = `tab-${Date.now()}`;
-            const newTab: TableTab = {
-              id: newTabId,
-              label: `Tab ${widget.tabs.length + 1}`,
-              columns: ["ID", "Name", "Status"],
-              data: [{ id: "1", name: "Sample Data", status: "Active" }],
-            };
-            return {
-              ...widget,
-              tabs: [...widget.tabs, newTab],
-            };
+          if (widget.id === widgetId) {
+            if (widget.type === "table") {
+              return {
+                ...widget,
+                tabs: [...widget.tabs, newTab],
+              };
+            } else if (widget.type === "chart" && "tabs" in widget) {
+              const existingTabs = widget.tabs || [];
+              return {
+                ...widget,
+                tabs: [...existingTabs, newTab],
+              };
+            }
           }
           return widget;
         }),
@@ -305,6 +318,12 @@ function App() {
     widgetId: string,
     size: { width: number; height: number },
   ) => {
+    // Enforce max width constraint (cannot exceed screen width)
+    const constrainedSize = {
+      width: enforceMaxWidth(size.width),
+      height: size.height,
+    };
+
     setConfig({
       ...config,
       pages: config.pages.map((page) =>
@@ -312,7 +331,9 @@ function App() {
           ? {
               ...page,
               widgets: page.widgets.map((widget) =>
-                widget.id === widgetId ? { ...widget, size } : widget,
+                widget.id === widgetId
+                  ? { ...widget, size: constrainedSize }
+                  : widget,
               ),
             }
           : page,

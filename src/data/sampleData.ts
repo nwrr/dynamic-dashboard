@@ -73,6 +73,70 @@ export const sampleDashboardData: DashboardConfig = {
             { name: "May", value: 6000 },
             { name: "Jun", value: 5500 },
           ],
+          tabs: [
+            {
+              id: "sales-details",
+              label: "Detail Penjualan",
+              columns: [
+                { id: "col-1", name: "Bulan", type: "text" },
+                { id: "col-2", name: "Target", type: "number" },
+                { id: "col-3", name: "Aktual", type: "number" },
+                { id: "col-4", name: "Persentase", type: "text" },
+              ],
+              data: [
+                {
+                  bulan: "Jan",
+                  target: "5000",
+                  aktual: "4000",
+                  persentase: "80%",
+                },
+                {
+                  bulan: "Feb",
+                  target: "4500",
+                  aktual: "3000",
+                  persentase: "67%",
+                },
+                {
+                  bulan: "Mar",
+                  target: "5500",
+                  aktual: "5000",
+                  persentase: "91%",
+                },
+                {
+                  bulan: "Apr",
+                  target: "5000",
+                  aktual: "4500",
+                  persentase: "90%",
+                },
+                {
+                  bulan: "May",
+                  target: "6500",
+                  aktual: "6000",
+                  persentase: "92%",
+                },
+                {
+                  bulan: "Jun",
+                  target: "6000",
+                  aktual: "5500",
+                  persentase: "92%",
+                },
+              ],
+            },
+            {
+              id: "sales-summary",
+              label: "Ringkasan",
+              columns: [
+                { id: "col-5", name: "Metrik", type: "text" },
+                { id: "col-6", name: "Nilai", type: "text" },
+              ],
+              data: [
+                { metrik: "Total Penjualan", nilai: "27,500" },
+                { metrik: "Rata-rata", nilai: "4,583" },
+                { metrik: "Tertinggi", nilai: "6,000" },
+                { metrik: "Terendah", nilai: "3,000" },
+              ],
+            },
+          ],
         },
         {
           id: "chart-2",
@@ -350,11 +414,18 @@ export const sampleDashboardData: DashboardConfig = {
           id: "table-1",
           type: "table",
           title: "Customer Data",
+          fullWidth: true,
           tabs: [
             {
               id: "active",
               label: "Active Customers",
-              columns: ["ID", "Name", "Email", "Status", "Joined"],
+              columns: [
+                { id: "col-7", name: "ID", type: "text" },
+                { id: "col-8", name: "Name", type: "text" },
+                { id: "col-9", name: "Email", type: "text" },
+                { id: "col-10", name: "Status", type: "text" },
+                { id: "col-11", name: "Joined", type: "date" },
+              ],
               data: [
                 {
                   id: "001",
@@ -382,7 +453,13 @@ export const sampleDashboardData: DashboardConfig = {
             {
               id: "pending",
               label: "Pending Customers",
-              columns: ["ID", "Name", "Email", "Status", "Requested"],
+              columns: [
+                { id: "col-12", name: "ID", type: "text" },
+                { id: "col-13", name: "Name", type: "text" },
+                { id: "col-14", name: "Email", type: "text" },
+                { id: "col-15", name: "Status", type: "text" },
+                { id: "col-16", name: "Requested", type: "date" },
+              ],
               data: [
                 {
                   id: "004",
@@ -403,7 +480,13 @@ export const sampleDashboardData: DashboardConfig = {
             {
               id: "archived",
               label: "Archived",
-              columns: ["ID", "Name", "Email", "Status", "Archived Date"],
+              columns: [
+                { id: "col-17", name: "ID", type: "text" },
+                { id: "col-18", name: "Name", type: "text" },
+                { id: "col-19", name: "Email", type: "text" },
+                { id: "col-20", name: "Status", type: "text" },
+                { id: "col-21", name: "Archived Date", type: "date" },
+              ],
               data: [
                 {
                   id: "006",

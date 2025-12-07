@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, X, Maximize } from "lucide-react";
-import type { Widget, LayoutMode } from "@/types/dashboard";
+import type { Widget, LayoutMode, TableTab } from "@/types/dashboard";
 import { ChartWidget } from "./ChartWidget";
+import { ChartWithTableWidget } from "./ChartWithTableWidget";
 import { TableWidget } from "./TableWidget";
 import { FormWidget } from "./FormWidget";
 import { ButtonWidget } from "./ButtonWidget";
@@ -17,7 +18,10 @@ import { cn } from "@/lib/utils";
 interface DraggableWidgetProps {
   widget: Widget;
   onRemove?: (widgetId: string) => void;
-  onAddTab?: (widgetId: string) => void;
+  onAddTab?: (
+    widgetId: string,
+    tab: Omit<TableTab, "id" | "createdAt" | "updatedAt">,
+  ) => void;
   onResize?: (
     widgetId: string,
     size: { width: number; height: number },
@@ -37,6 +41,20 @@ export const DraggableWidget: React.FC<DraggableWidgetProps> = ({
   layoutMode = "grid",
 }) => {
   const [showResizeDialog, setShowResizeDialog] = useState(false);
+  const [maxWidth, setMaxWidth] = useState<number>(window.innerWidth);
+
+  // Update max width on window resize
+  useEffect(() => {
+    const handleResize = () => {
+      setMaxWidth(window.innerWidth);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Check if widget has fullWidth property
+  const isFullWidth = "fullWidth" in widget && widget.fullWidth === true;
 
   const {
     attributes,
@@ -54,10 +72,12 @@ export const DraggableWidget: React.FC<DraggableWidgetProps> = ({
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : 1,
-    width:
-      layoutMode === "grid" && widget.size?.width
-        ? `${widget.size.width}px`
+    width: isFullWidth
+      ? "100%"
+      : layoutMode === "grid" && widget.size?.width
+        ? `${Math.min(widget.size.width, maxWidth)}px`
         : undefined,
+    maxWidth: `${maxWidth}px`,
     height: widget.size?.height ? `${widget.size.height}px` : undefined,
   };
 
@@ -70,6 +90,15 @@ export const DraggableWidget: React.FC<DraggableWidgetProps> = ({
   const renderWidget = () => {
     switch (widget.type) {
       case "chart":
+        // Check if chart has table data (tabs property)
+        if (
+          "tabs" in widget &&
+          widget.tabs &&
+          Array.isArray(widget.tabs) &&
+          widget.tabs.length > 0
+        ) {
+          return <ChartWithTableWidget widget={widget} onAddTab={onAddTab} />;
+        }
         return <ChartWidget widget={widget} />;
       case "table":
         return <TableWidget widget={widget} onAddTab={onAddTab} />;
@@ -94,6 +123,7 @@ export const DraggableWidget: React.FC<DraggableWidgetProps> = ({
 
   const containerClassName = cn(
     "relative group h-full",
+    isFullWidth && "col-span-full w-full",
     layoutMode === "flex" && "w-full",
     isDragging && "z-50 shadow-2xl ring-2 ring-primary",
   );

@@ -22,15 +22,28 @@ export interface ChartWidget {
   chartType: ChartType;
   title: string;
   data: Array<{ name: string; value: number }>;
+  tabs?: TableTab[];
   size?: { width: number; height: number };
   position?: WidgetPosition;
+  fullWidth?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface TableTab {
   id: string;
   label: string;
-  data: Array<Record<string, string>>;
-  columns: string[];
+  data: Array<Record<string, any>>;
+  columns: TableColumn[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface TableColumn {
+  id: string;
+  name: string;
+  type?: "text" | "number" | "date" | "boolean";
+  width?: number;
 }
 
 export interface TableWidget {
@@ -40,6 +53,9 @@ export interface TableWidget {
   tabs: TableTab[];
   size?: { width: number; height: number };
   position?: WidgetPosition;
+  fullWidth?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface FormField {
@@ -74,6 +90,9 @@ export interface FormWidget {
   submitLabel?: string;
   size?: { width: number; height: number };
   position?: WidgetPosition;
+  fullWidth?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ButtonWidget {
@@ -96,6 +115,9 @@ export interface ButtonWidget {
   }>;
   size?: { width: number; height: number };
   position?: WidgetPosition;
+  fullWidth?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface DialogWidget {
@@ -108,6 +130,9 @@ export interface DialogWidget {
   triggerLabel: string;
   size?: { width: number; height: number };
   position?: WidgetPosition;
+  fullWidth?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface TextWidget {
@@ -118,6 +143,9 @@ export interface TextWidget {
   variant: "default" | "success" | "warning" | "error" | "info";
   size?: { width: number; height: number };
   position?: WidgetPosition;
+  fullWidth?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface StatsWidget {
@@ -134,6 +162,9 @@ export interface StatsWidget {
   }>;
   size?: { width: number; height: number };
   position?: WidgetPosition;
+  fullWidth?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export type Widget =

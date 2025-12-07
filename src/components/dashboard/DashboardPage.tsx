@@ -18,8 +18,10 @@ import type {
   DashboardPage as DashboardPageType,
   Widget,
   LayoutMode,
+  TableTab,
 } from "@/types/dashboard";
 import { DraggableWidget } from "./DraggableWidget";
+import { AddWidgetPlaceholder } from "./AddWidgetPlaceholder";
 import { LayoutSelector } from "./LayoutSelector";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,7 +47,10 @@ interface DashboardPageProps {
     type: "chart" | "table" | "form" | "button" | "dialog" | "text" | "stats",
   ) => void;
   onRemoveWidget?: (pageId: string, widgetId: string) => void;
-  onAddTab?: (widgetId: string) => void;
+  onAddTab?: (
+    widgetId: string,
+    tab: Omit<TableTab, "id" | "createdAt" | "updatedAt">,
+  ) => void;
   onResizeWidget?: (
     pageId: string,
     widgetId: string,
@@ -127,6 +132,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     size: { width: number; height: number },
   ) => {
     onResizeWidget?.(page.id, widgetId, size);
+  };
+
+  const handleAddTab = (
+    widgetId: string,
+    tab: Omit<TableTab, "id" | "createdAt" | "updatedAt">,
+  ) => {
+    onAddTab?.(widgetId, tab);
   };
 
   const handleToggleFullscreen = (widgetId: string) => {
@@ -295,45 +307,36 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         </div>
 
-        {widgets.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-64 border-2 border-dashed rounded-lg">
-            <p className="text-muted-foreground mb-4">
-              No widgets yet. Add your first widget to get started.
-            </p>
-            {onAddWidget && (
-              <Button onClick={() => setShowAddMenu(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Widget
-              </Button>
-            )}
-          </div>
-        ) : (
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={widgets.map((w) => w.id)}
+            strategy={getSortingStrategy()}
           >
-            <SortableContext
-              items={widgets.map((w) => w.id)}
-              strategy={getSortingStrategy()}
-            >
-              <div className={getLayoutContainerClass()}>
-                {widgets.map((widget) => (
-                  <DraggableWidget
-                    key={widget.id}
-                    widget={widget}
-                    onRemove={onRemoveWidget ? handleRemoveWidget : undefined}
-                    onAddTab={onAddTab}
-                    onResize={onResizeWidget ? handleResizeWidget : undefined}
-                    onToggleFullscreen={handleToggleFullscreen}
-                    isFullscreen={fullscreenWidget === widget.id}
-                    layoutMode={layoutMode}
-                  />
-                ))}
-              </div>
-            </SortableContext>
-          </DndContext>
-        )}
+            <div className={getLayoutContainerClass()}>
+              {widgets.map((widget) => (
+                <DraggableWidget
+                  key={widget.id}
+                  widget={widget}
+                  onRemove={onRemoveWidget ? handleRemoveWidget : undefined}
+                  onAddTab={onAddTab ? handleAddTab : undefined}
+                  onResize={onResizeWidget ? handleResizeWidget : undefined}
+                  onToggleFullscreen={handleToggleFullscreen}
+                  isFullscreen={fullscreenWidget === widget.id}
+                  layoutMode={layoutMode}
+                />
+              ))}
+
+              {/* Add Widget Placeholder */}
+              {onAddWidget && (
+                <AddWidgetPlaceholder onAddWidget={handleAddWidget} />
+              )}
+            </div>
+          </SortableContext>
+        </DndContext>
       </div>
     </div>
   );
